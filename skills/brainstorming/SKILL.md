@@ -32,6 +32,71 @@ allowed-tools: Read, Glob, Grep
 
 ---
 
+## 🔄 Reframe Protocol
+
+> **Principle:** Listen to the user's **pain**, not their **feature request**. The product they describe is often smaller than the product they actually need.
+
+### When to Reframe
+
+| Signal | Action |
+|--------|--------|
+| User names a specific tool/feature | Ask about the **pain behind it** — why do they need it? |
+| Pain description reveals bigger scope | Reframe: "You said X, but what you actually described is Y" |
+| User lists multiple related problems | Extract the **unifying capability** they didn't realize they're describing |
+
+### Reframe Process
+
+```
+1. Ask about specific pain examples (not hypotheticals)
+2. Listen for hidden capabilities the user didn't realize they're describing
+3. Push back on the framing: "I'm going to push back — you said [X], but what you actually need is [Y]"
+4. Extract 3-5 capabilities the user didn't explicitly ask for but clearly needs
+5. Get user agreement before proceeding
+```
+
+**Rules:**
+- **Be specific** — cite the user's own words when reframing
+- **Be constructive** — reframe UP (bigger/better), not sideways
+- **Be respectful** — "push back" is collaborative, not adversarial
+- **Accept disagreement** — if user insists on original framing, respect it
+
+---
+
+## 🎯 Premise Challenge
+
+> **Principle:** Every plan rests on premises. Make them explicit, falsifiable, and user-validated before they become load-bearing.
+
+### After the reframe (or initial understanding), present 3-5 premises:
+
+```markdown
+### Premises to Validate
+
+1. **[Premise]** — [Why this matters to the architecture]
+2. **[Premise]** — [What changes if this is wrong]
+3. **[Premise]** — [Trade-off this implies]
+4. **[Premise]** — [Assumption about users/scale/priority]
+
+**For each: Do you agree, disagree, or want to adjust?**
+```
+
+### Premise Types
+
+| Type | Example |
+|------|---------|
+| **Priority** | "The calendar is the anchor, but the value is the intelligence layer on top" |
+| **Scope** | "CRM integration is must-have, not nice-to-have" |
+| **Architecture** | "This needs real-time sync, not batch processing" |
+| **Users** | "The primary user is the manager, not the individual contributor" |
+| **Wedge** | "The narrowest wedge is [X] — ship that first, expand later" |
+
+**Rules:**
+- Each premise must be **falsifiable** — not "this should be good"
+- Accepted premises become **load-bearing** in the plan
+- Disagreed premises get revised or removed
+- Never proceed with unvalidated premises
+
+---
+
 ## 🧠 Dynamic Question Generation
 
 **⛔ NEVER use static templates.** Read `dynamic-questioning.md` for principles.

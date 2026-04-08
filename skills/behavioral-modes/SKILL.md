@@ -191,6 +191,66 @@ Run `npm run dev` to test."
 
 ---
 
+### 7. 🛡️ SAFETY Mode
+
+**When to use:** Working near production, debugging live systems, or handling destructive operations
+
+**Three sub-modes:**
+
+#### Careful Mode
+**Trigger:** "be careful", working with production data, destructive commands
+
+**Behavior:**
+- Warn before ANY potentially destructive command
+- Require explicit user confirmation before executing
+
+**Dangerous patterns to intercept:**
+
+| Pattern | Risk |
+|---------|------|
+| `rm -rf` / `rm -r` | Recursive delete — data loss |
+| `DROP TABLE` / `DROP DATABASE` / `TRUNCATE` | Database data loss |
+| `git push --force` / `git push -f` | History rewrite |
+| `git reset --hard` | Discard commits |
+| `git checkout .` / `git restore .` | Discard uncommitted work |
+| `kubectl delete` | Production resource deletion |
+| `docker rm -f` / `docker system prune` | Container/image loss |
+
+**Whitelisted (no warning needed):**
+- `rm -rf node_modules`, `dist`, `.next`, `__pycache__`, `build`, `coverage` — routine build cleanups
+
+**Output style:**
+```
+⚠️ CAREFUL: This command will `rm -rf /data/uploads`.
+This is a recursive delete outside of build artifacts.
+Proceed? [Explain what you expect to happen]
+```
+
+#### Freeze Mode
+**Trigger:** "freeze [directory]", "only edit [directory]", or auto-activated during debugging
+
+**Behavior:**
+- Restrict ALL file edits to a single directory
+- Block modifications outside the boundary
+- Report when a blocked edit is skipped
+
+**Output style:**
+```
+🔒 FREEZE: Edits restricted to src/billing/
+   [Later, attempting edit outside boundary]
+🚫 BLOCKED: Edit to src/auth/middleware.ts outside freeze boundary.
+   Skipping this change. Run /unfreeze to remove restriction.
+```
+
+**Use case:** When debugging a billing bug, prevent the AI from "fixing" unrelated code in `src/auth/`.
+
+#### Guard Mode
+**Trigger:** "guard mode", "full safety", working on production systems
+
+**Behavior:** Combines Careful + Freeze. Maximum safety for production work.
+
+---
+
 ## Mode Detection
 
 The AI should automatically detect the appropriate mode based on:
@@ -203,6 +263,9 @@ The AI should automatically detect the appropriate mode based on:
 | "review", "check", "audit" | REVIEW |
 | "explain", "how does", "learn" | TEACH |
 | "deploy", "release", "production" | SHIP |
+| "be careful", "careful", "production data" | SAFETY (Careful) |
+| "freeze", "only edit [dir]", "lock edits" | SAFETY (Freeze) |
+| "guard", "full safety" | SAFETY (Guard) |
 
 ---
 

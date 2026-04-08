@@ -92,6 +92,65 @@ const data: any = ...
 const data: UserData = ...
 ```
 
+## Fix-First Protocol
+
+> **Principle:** Findings get action, not just listed. Obvious fixes happen automatically. Ambiguous issues surface for user decision.
+
+### Categorize Every Finding
+
+| Category | Action | Examples |
+|----------|--------|----------|
+| **[AUTO-FIX]** | Fix immediately, report what was done | Dead code, stale comments, missing semicolons, unused imports, N+1 queries with obvious fix |
+| **[ASK]** | Surface for user decision with context | Race conditions, security trade-offs, design decisions, breaking API changes |
+| **[INFO]** | Note for awareness, no action needed | Performance observations, style preferences, future considerations |
+
+### AUTO-FIX Report Format
+
+```
+[AUTO-FIXED] file.ts:42 — Removed unused import `lodash`
+[AUTO-FIXED] api.ts:88 — Fixed N+1 query, added `.include(:comments)`
+[ASK] auth.ts:15 — Session tokens stored in localStorage. Move to httpOnly cookies? (security vs complexity trade-off)
+```
+
+**Rules:**
+- Only AUTO-FIX when the correct fix is **unambiguous**
+- Security issues are ALWAYS `[ASK]` — never auto-fix
+- Design decisions are ALWAYS `[ASK]`
+- Report every AUTO-FIX so user can review/revert
+
+---
+
+## Completeness Gaps
+
+> **Principle:** "Works" is not the same as "complete." Flag shortcut implementations where the full version costs minimal effort.
+
+### What to Flag
+
+| Gap Type | Example | Question to Ask |
+|----------|---------|-----------------|
+| **Missing error handling** | Happy path works, error path crashes | "What happens when [X] fails?" |
+| **Missing edge cases** | Works for 1 item, breaks for 0 or 1000 | "Empty state? Pagination? Overflow?" |
+| **Missing validation** | Accepts any input, no bounds checking | "What inputs are invalid?" |
+| **Missing tests** | Feature works but no test coverage | "Should this have a test?" |
+| **Missing cleanup** | Creates resources but never cleans up | "Orphaned files? Open connections? Memory leaks?" |
+| **80% solution** | Quick version works but proper solution is close | "Full version costs ~30 min — worth it?" |
+
+### Completeness Report Format
+
+```markdown
+### Completeness Gaps
+
+| Gap | Effort to Fix | Risk if Unfixed |
+|-----|--------------|-----------------|
+| No error handling on file upload | ~15 min | Silent failures in production |
+| Missing pagination on user list | ~30 min | Page crashes at 1000+ users |
+| No cleanup of temp files | ~10 min | Disk fills up over time |
+
+**Recommendation:** Fix gaps 1 and 3 now (25 min). Gap 2 can defer to next sprint.
+```
+
+---
+
 ## Review Comments Guide
 
 ```
